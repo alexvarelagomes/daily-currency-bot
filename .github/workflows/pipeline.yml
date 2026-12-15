@@ -2,7 +2,7 @@ name: Pipeline Cotacoes
 
 on:
   schedule:
-    # Roda de segunda a sexta entre 8h e 10h UTC (Horário de Brasília).
+    # Roda de segunda a sexta às 11h UTC (8h no horário de Brasília).
     - cron: "0 11 * * 1-5"
   workflow_dispatch: # Permite um botão de "Play" manual na interface do GitHub
 
