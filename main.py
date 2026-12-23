@@ -1,3 +1,4 @@
+import datetime
 import os
 import sys
 from dotenv import load_dotenv
@@ -16,7 +17,27 @@ database_url = os.getenv("DATABASE_URL")
 
 log = obter_logger(__name__)
 
+# Feriados nacionais de data fixa (mês, dia): sem pregão/mercado novo,
+# o pipeline não executa — mesma lógica do fim de semana.
+FERIADOS_FIXOS = {
+    (1, 1),    # Ano Novo
+    (4, 21),   # Tiradentes
+    (5, 1),    # Dia do Trabalhador
+    (9, 7),    # Independência
+    (10, 12),  # Nossa Senhora Aparecida
+    (11, 2),   # Finados
+    (11, 15),  # Proclamação da República
+    (11, 20),  # Consciência Negra
+    (12, 24),  # Véspera de Natal: sem pregão na B3
+    (12, 25),  # Natal
+    (12, 31),  # Véspera de Ano Novo: sem pregão nem expediente bancário
+}
+
 if __name__ == "__main__":
+    hoje = datetime.date.today()
+    if (hoje.month, hoje.day) in FERIADOS_FIXOS:
+        log.info("Feriado nacional: pipeline não executado hoje.")
+        sys.exit(0)  # sucesso, sem salvar nem notificar
     if not hg_api_key or not database_url:
         log.error("Chave de API da HG Brasil ou URL do banco de dados não encontrada. Verificar situação.")
         sys.exit(1)
