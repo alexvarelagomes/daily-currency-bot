@@ -33,10 +33,34 @@ FERIADOS_FIXOS = {
     (12, 31),  # Véspera de Ano Novo: sem pregão nem expediente bancário
 }
 
+def _pascoa(ano):
+    a = ano % 19
+    b, c = divmod(ano, 100)
+    d, e = divmod(b, 4)
+    f = (b + 8) // 25
+    g = (b - f + 1) // 3
+    h = (19 * a + b - d - g + 15) % 30
+    i, k = divmod(c, 4)
+    l = (32 + 2 * e + 2 * i - h - k) % 7
+    m = (a + 11 * h + 22 * l) // 451
+    mes = (h + l - 7 * m + 114) // 31
+    dia = ((h + l - 7 * m + 114) % 31) + 1
+    return datetime.date(ano, mes, dia)
+
+
+def _feriados_moveis(ano):
+    pascoa = _pascoa(ano)
+    return {
+        pascoa - datetime.timedelta(days=48),  # Segunda de Carnaval
+        pascoa - datetime.timedelta(days=47),  # Terça de Carnaval
+        pascoa - datetime.timedelta(days=2),   # Sexta-feira Santa
+        pascoa + datetime.timedelta(days=60),  # Corpus Christi
+    }
+
 if __name__ == "__main__":
     hoje = datetime.date.today()
-    if (hoje.month, hoje.day) in FERIADOS_FIXOS:
-        log.info("Feriado nacional: pipeline não executado hoje.")
+    if (hoje.month, hoje.day) in FERIADOS_FIXOS or hoje in _feriados_moveis(hoje.year):
+        log.info("Feriado: pipeline não executado hoje.")
         sys.exit(0)  # sucesso, sem salvar nem notificar
     if not hg_api_key or not database_url:
         log.error("Chave de API da HG Brasil ou URL do banco de dados não encontrada. Verificar situação.")
